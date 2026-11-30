@@ -1,208 +1,3 @@
-<!DOCTYPE html>
-<html lang="id">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-
-<title>RumahKita</title>
-
-<script src="https://unpkg.com/@supabase/supabase-js@2"></script>
-
-<style>
-
-:root{
-  --green:#214F33;
-  --cream:#F5F2E8;
-}
-
-*{
-  box-sizing:border-box;
-}
-
-body{
-  margin:0;
-  font-family:Arial,sans-serif;
-  background:var(--cream);
-}
-
-.container{
-  max-width:420px;
-  margin:auto;
-  padding:20px;
-}
-
-.card{
-  background:white;
-  padding:20px;
-  margin-top:20px;
-  border-radius:20px;
-  box-shadow:0 4px 12px rgba(0,0,0,.08);
-}
-
-.hero{
-  background:var(--green);
-  color:white;
-}
-
-input{
-  width:100%;
-  padding:12px;
-  margin-top:10px;
-  border:1px solid #ddd;
-  border-radius:12px;
-}
-
-button{
-  width:100%;
-  padding:12px;
-  margin-top:10px;
-  border:none;
-  border-radius:12px;
-  background:var(--green);
-  color:white;
-  cursor:pointer;
-  font-weight:bold;
-}
-
-button:hover{
-  opacity:.9;
-}
-
-#status{
-  margin-top:10px;
-  font-size:14px;
-}
-
-#appPage{
-  display:none;
-}
-
-.saldo{
-  font-size:32px;
-  font-weight:bold;
-  color:var(--green);
-}
-
-.menu{
-  display:grid;
-  grid-template-columns:1fr 1fr;
-  gap:10px;
-}
-
-.menu button{
-  margin-top:0;
-}
-
-</style>
-</head>
-
-<body>
-
-<div class="container">
-
-<!-- LOGIN -->
-
-<div id="loginPage">
-
-<div class="card hero">
-<h2>🏠 RumahKita</h2>
-<p>Keuangan keluarga bersama</p>
-</div>
-
-<div class="card">
-
-<h3>Masuk / Daftar</h3>
-
-<input
-id="email"
-type="email"
-placeholder="Email">
-
-<input
-id="password"
-type="password"
-placeholder="Password">
-
-<button onclick="registerUser()">
-Daftar
-</button>
-
-<button onclick="loginUser()">
-Masuk
-</button>
-
-<div id="status"></div>
-
-</div>
-
-</div>
-
-<!-- APP -->
-
-<div id="appPage">
-
-<div class="card hero">
-
-<h2>🏠 RumahKita</h2>
-
-<p id="userEmail"></p>
-
-<button onclick="logoutUser()">
-Keluar
-</button>
-
-</div>
-
-<div class="card">
-
-<h3>Saldo Keluarga</h3>
-
-<div class="saldo">
-Rp 0
-</div>
-
-</div>
-
-<div class="card">
-
-<h3>Menu</h3>
-
-<div class="menu">
-
-<button>
-➕ Kas Masuk
-</button>
-
-<button>
-➖ Kas Keluar
-</button>
-
-<button>
-📊 Laporan
-</button>
-
-<button>
-👨‍👩‍👧‍👦 Anggota
-</button>
-
-</div>
-
-</div>
-
-<div class="card">
-
-<h3>Login Berhasil ✅</h3>
-
-<p>
-Akun berhasil terhubung dengan Supabase.
-</p>
-
-</div>
-
-</div>
-
-</div>
-
 <script>
 
 const SUPABASE_URL =
@@ -211,13 +6,14 @@ const SUPABASE_URL =
 const SUPABASE_KEY =
 "sb_publishable_LdDS-teHjPZnSXG5LFa6tg_Rb5Y4x52";
 
-const client = supabase.createClient(
+const client = window.supabase.createClient(
   SUPABASE_URL,
   SUPABASE_KEY
 );
 
-
-cekSession();
+window.addEventListener("load", () => {
+  cekSession();
+});
 
 async function cekSession() {
 
@@ -251,40 +47,43 @@ async function registerUser() {
     document.getElementById("status");
 
   if (!email || !password) {
-
     status.innerHTML =
       "❌ Email dan password wajib diisi";
-
     return;
   }
 
   if (password.length < 6) {
-
     status.innerHTML =
       "❌ Password minimal 6 karakter";
-
     return;
   }
 
   status.innerHTML =
     "⏳ Membuat akun...";
 
-  const { error } =
-    await client.auth.signUp({
-      email,
-      password
-    });
+  try {
 
-  if (error) {
+    const { error } =
+      await client.auth.signUp({
+        email,
+        password
+      });
+
+    if (error) {
+      status.innerHTML =
+        "❌ " + error.message;
+      return;
+    }
 
     status.innerHTML =
-      "❌ " + error.message;
+      "✅ Akun berhasil dibuat";
 
-    return;
+  } catch (err) {
+
+    status.innerHTML =
+      "❌ " + err.message;
+
   }
-
-  status.innerHTML =
-    "✅ Akun berhasil dibuat, silakan login";
 
 }
 
@@ -299,37 +98,40 @@ async function loginUser() {
   const status =
     document.getElementById("status");
 
-  if (!email || !password) {
-
-    status.innerHTML =
-      "❌ Email dan password wajib diisi";
-
-    return;
-  }
-
   status.innerHTML =
     "⏳ Login...";
 
-  const {
-    data,
-    error
-  } = await client.auth.signInWithPassword({
-    email,
-    password
-  });
+  try {
 
-  if (error) {
+    const {
+      data,
+      error
+    } = await client.auth.signInWithPassword({
+      email,
+      password
+    });
+
+    if (error) {
+
+      status.innerHTML =
+        "❌ " + error.message;
+
+      return;
+    }
+
+    showApp(data.user);
 
     status.innerHTML =
-      "❌ " + error.message;
+      "✅ Login berhasil";
 
-    return;
+  } catch (err) {
+
+    status.innerHTML =
+      "❌ " + err.message;
+
+    console.error(err);
+
   }
-
-  status.innerHTML =
-    "✅ Login berhasil";
-
-  showApp(data.user);
 
 }
 
@@ -337,11 +139,11 @@ async function logoutUser() {
 
   await client.auth.signOut();
 
-  document.getElementById("appPage")
-    .style.display = "none";
-
   document.getElementById("loginPage")
     .style.display = "block";
+
+  document.getElementById("appPage")
+    .style.display = "none";
 
 }
 
@@ -368,17 +170,15 @@ client.auth.onAuthStateChange(
 
     } else {
 
-      document.getElementById("appPage")
-        .style.display = "none";
-
       document.getElementById("loginPage")
         .style.display = "block";
+
+      document.getElementById("appPage")
+        .style.display = "none";
 
     }
 
   }
 );
-</script>
 
-</body>
-</html>
+</script>

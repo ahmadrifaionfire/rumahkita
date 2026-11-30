@@ -166,4 +166,115 @@ showApp(session.user);
 }
 
 }
+async function registerUser(){
+
+  const email =
+    document.getElementById("email").value;
+
+  const password =
+    document.getElementById("password").value;
+
+  const status =
+    document.getElementById("status");
+
+  status.innerHTML = "Memproses...";
+
+  const { error } =
+    await client.auth.signUp({
+      email,
+      password
+    });
+
+  if(error){
+    status.innerHTML =
+      "❌ " + error.message;
+    return;
+  }
+
+  status.innerHTML =
+    "✅ Pendaftaran berhasil. Cek email untuk verifikasi.";
+}
+
+async function loginUser(){
+
+  const email =
+    document.getElementById("email").value;
+
+  const password =
+    document.getElementById("password").value;
+
+  const status =
+    document.getElementById("status");
+
+  status.innerHTML = "Memproses...";
+
+  const { data, error } =
+    await client.auth.signInWithPassword({
+      email,
+      password
+    });
+
+  if(error){
+    status.innerHTML =
+      "❌ " + error.message;
+    return;
+  }
+
+  status.innerHTML =
+    "✅ Login berhasil";
+
+  showApp(data.user);
+}
+
+async function logoutUser(){
+
+  await client.auth.signOut();
+
+  document
+    .getElementById("appPage")
+    .classList.add("hide");
+
+  document
+    .getElementById("loginPage")
+    .classList.remove("hide");
+}
+
+function showApp(user){
+
+  document
+    .getElementById("loginPage")
+    .classList.add("hide");
+
+  document
+    .getElementById("appPage")
+    .classList.remove("hide");
+
+  document
+    .getElementById("userEmail")
+    .innerText = user.email;
+}
+
+client.auth.onAuthStateChange(
+  (_event, session) => {
+
+    if(session){
+      showApp(session.user);
+    } else {
+
+      document
+        .getElementById("appPage")
+        .classList.add("hide");
+
+      document
+        .getElementById("loginPage")
+        .classList.remove("hide");
+    }
+
+  }
+);
+
+</script>
+
+</body>
+</html>
 

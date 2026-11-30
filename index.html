@@ -2,16 +2,21 @@
 <html lang="id">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 
 <title>RumahKita</title>
 
 <script src="https://unpkg.com/@supabase/supabase-js@2"></script>
 
 <style>
+
 :root{
   --green:#214F33;
   --cream:#F5F2E8;
+}
+
+*{
+  box-sizing:border-box;
 }
 
 body{
@@ -29,8 +34,8 @@ body{
 .card{
   background:white;
   padding:20px;
-  border-radius:20px;
   margin-top:20px;
+  border-radius:20px;
   box-shadow:0 4px 12px rgba(0,0,0,.08);
 }
 
@@ -41,11 +46,10 @@ body{
 
 input{
   width:100%;
-  box-sizing:border-box;
   padding:12px;
   margin-top:10px;
   border:1px solid #ddd;
-  border-radius:10px;
+  border-radius:12px;
 }
 
 button{
@@ -53,26 +57,50 @@ button{
   padding:12px;
   margin-top:10px;
   border:none;
-  border-radius:10px;
+  border-radius:12px;
   background:var(--green);
   color:white;
   cursor:pointer;
+  font-weight:bold;
 }
 
-.hide{
-  display:none;
+button:hover{
+  opacity:.9;
 }
 
 #status{
   margin-top:10px;
   font-size:14px;
 }
+
+#appPage{
+  display:none;
+}
+
+.saldo{
+  font-size:32px;
+  font-weight:bold;
+  color:var(--green);
+}
+
+.menu{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:10px;
+}
+
+.menu button{
+  margin-top:0;
+}
+
 </style>
 </head>
 
 <body>
 
 <div class="container">
+
+<!-- LOGIN -->
 
 <div id="loginPage">
 
@@ -82,6 +110,8 @@ button{
 </div>
 
 <div class="card">
+
+<h3>Masuk / Daftar</h3>
 
 <input
 id="email"
@@ -107,11 +137,13 @@ Masuk
 
 </div>
 
-<div id="appPage" class="hide">
+<!-- APP -->
+
+<div id="appPage">
 
 <div class="card hero">
 
-<h2>RumahKita</h2>
+<h2>🏠 RumahKita</h2>
 
 <p id="userEmail"></p>
 
@@ -122,11 +154,49 @@ Keluar
 </div>
 
 <div class="card">
-<h3>Login berhasil ✅</h3>
+
+<h3>Saldo Keluarga</h3>
+
+<div class="saldo">
+Rp 0
+</div>
+
+</div>
+
+<div class="card">
+
+<h3>Menu</h3>
+
+<div class="menu">
+
+<button>
+➕ Kas Masuk
+</button>
+
+<button>
+➖ Kas Keluar
+</button>
+
+<button>
+📊 Laporan
+</button>
+
+<button>
+👨‍👩‍👧‍👦 Anggota
+</button>
+
+</div>
+
+</div>
+
+<div class="card">
+
+<h3>Login Berhasil ✅</h3>
 
 <p>
-Akun telah terhubung ke Supabase.
+Akun berhasil terhubung dengan Supabase.
 </p>
+
 </div>
 
 </div>
@@ -141,35 +211,37 @@ const SUPABASE_URL =
 const SUPABASE_KEY =
 "sb_publishable_LdDS-teHjPZnSXG5LFa6tg_Rb5Y4x52";
 
-/* CLIENT SUPABASE */
-
 const client =
-supabase.createClient(
-SUPABASE_URL,
-SUPABASE_KEY
+supabase.createClient
+  SUPABASE_URL,
+  SUPABASE_KEY
 );
-
 cekSession();
 
-async function cekSession(){
+async function cekSession() {
 
-const {
-data:{session}
+  try {
+
+    const {
+      data: { session }
+    } = await client.auth.getSession();
+
+    if (session) {
+      showApp(session.user);
+    }
+
+  } catch (err) {
+
+    console.error(err);
+
+  }
+
 }
-=
-await client.auth.getSession();
 
-if(session){
-
-showApp(session.user);
-
-}
-
-}
-async function registerUser(){
+async function registerUser() {
 
   const email =
-    document.getElementById("email").value;
+    document.getElementById("email").value.trim();
 
   const password =
     document.getElementById("password").value;
@@ -177,7 +249,24 @@ async function registerUser(){
   const status =
     document.getElementById("status");
 
-  status.innerHTML = "Memproses...";
+  if (!email || !password) {
+
+    status.innerHTML =
+      "❌ Email dan password wajib diisi";
+
+    return;
+  }
+
+  if (password.length < 6) {
+
+    status.innerHTML =
+      "❌ Password minimal 6 karakter";
+
+    return;
+  }
+
+  status.innerHTML =
+    "⏳ Membuat akun...";
 
   const { error } =
     await client.auth.signUp({
@@ -185,20 +274,23 @@ async function registerUser(){
       password
     });
 
-  if(error){
+  if (error) {
+
     status.innerHTML =
       "❌ " + error.message;
+
     return;
   }
 
   status.innerHTML =
-    "✅ Pendaftaran berhasil. Cek email untuk verifikasi.";
+    "✅ Akun berhasil dibuat, silakan login";
+
 }
 
-async function loginUser(){
+async function loginUser() {
 
   const email =
-    document.getElementById("email").value;
+    document.getElementById("email").value.trim();
 
   const password =
     document.getElementById("password").value;
@@ -206,17 +298,30 @@ async function loginUser(){
   const status =
     document.getElementById("status");
 
-  status.innerHTML = "Memproses...";
+  if (!email || !password) {
 
-  const { data, error } =
-    await client.auth.signInWithPassword({
-      email,
-      password
-    });
+    status.innerHTML =
+      "❌ Email dan password wajib diisi";
 
-  if(error){
+    return;
+  }
+
+  status.innerHTML =
+    "⏳ Login...";
+
+  const {
+    data,
+    error
+  } = await client.auth.signInWithPassword({
+    email,
+    password
+  });
+
+  if (error) {
+
     status.innerHTML =
       "❌ " + error.message;
+
     return;
   }
 
@@ -224,57 +329,55 @@ async function loginUser(){
     "✅ Login berhasil";
 
   showApp(data.user);
+
 }
 
-async function logoutUser(){
+async function logoutUser() {
 
   await client.auth.signOut();
 
-  document
-    .getElementById("appPage")
-    .classList.add("hide");
+  document.getElementById("appPage")
+    .style.display = "none";
 
-  document
-    .getElementById("loginPage")
-    .classList.remove("hide");
+  document.getElementById("loginPage")
+    .style.display = "block";
+
 }
 
-function showApp(user){
+function showApp(user) {
 
-  document
-    .getElementById("loginPage")
-    .classList.add("hide");
+  document.getElementById("loginPage")
+    .style.display = "none";
 
-  document
-    .getElementById("appPage")
-    .classList.remove("hide");
+  document.getElementById("appPage")
+    .style.display = "block";
 
-  document
-    .getElementById("userEmail")
-    .innerText = user.email;
+  document.getElementById("userEmail")
+    .textContent =
+    "Email: " + user.email;
+
 }
 
 client.auth.onAuthStateChange(
-  (_event, session) => {
+  (event, session) => {
 
-    if(session){
+    if (session) {
+
       showApp(session.user);
+
     } else {
 
-      document
-        .getElementById("appPage")
-        .classList.add("hide");
+      document.getElementById("appPage")
+        .style.display = "none";
 
-      document
-        .getElementById("loginPage")
-        .classList.remove("hide");
+      document.getElementById("loginPage")
+        .style.display = "block";
+
     }
 
   }
 );
-
 </script>
 
 </body>
 </html>
-

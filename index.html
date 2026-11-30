@@ -211,11 +211,12 @@ const SUPABASE_URL =
 const SUPABASE_KEY =
 "sb_publishable_LdDS-teHjPZnSXG5LFa6tg_Rb5Y4x52";
 
-const client =
-supabase.createClient
+const client = supabase.createClient(
   SUPABASE_URL,
   SUPABASE_KEY
 );
+
+
 cekSession();
 
 async function cekSession() {
